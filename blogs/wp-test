@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>WordPress Test</title>
+<style>body{font:16px/1.6 system-ui,sans-serif;max-width:760px;margin:30px auto;padding:0 18px;color:#14132a}h1{font-size:22px}.b{border-radius:14px;padding:14px 18px;margin:14px 0;border:1px solid #ddd}.ok{background:#e8f8ee;border-color:#9ad6b0}.no{background:#fdeceb;border-color:#f0a5a0}.w{background:#fff6e0;border-color:#efd08a}pre{white-space:pre-wrap;word-break:break-all;font-size:12px;background:#f4f4f8;padding:10px;border-radius:8px}</style></head>
+<body><h1>WordPress connection test</h1><div id="out">Checking...</div>
+<script>
+var SITE='nikanuweb3.wordpress.com';
+var T=[
+ ['Test 1: WordPress posts (v1 API)','https://public-api.wordpress.com/rest/v1.1/sites/'+SITE+'/posts/?number=5&fields=ID,title,slug,status'],
+ ['Test 2: WordPress posts (v2 API)','https://public-api.wordpress.com/wp/v2/sites/'+SITE+'/posts?per_page=5&_fields=id,slug,title']
+];
+var out=document.getElementById('out');out.innerHTML='';
+function box(c,h){var d=document.createElement('div');d.className='b '+c;d.innerHTML=h;out.appendChild(d)}
+function esc(s){return String(s).replace(/[&<>]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})}
+function msg(st,body){
+ if(/private|unauthorized|coming/i.test(body)||st===401||st===403)return 'Site abhi PRIVATE / Coming soon hai. WordPress me Settings > General > Privacy > "Public" karo ya "Launch site" dabao.';
+ if(st===404)return 'Site address galat hai ya site mili nahi. Address check karo: '+SITE;
+ return 'Kuch aur dikkat hai. Ye screenshot mujhe bhej do.';
+}
+var okAny=false,n=0;
+T.forEach(function(t){
+ fetch(t[1]).then(function(r){return r.text().then(function(s){
+   var j=null;try{j=JSON.parse(s)}catch(e){}
+   var posts=j&&(j.posts||(Array.isArray(j)?j:null));
+   if(r.ok&&posts&&posts.length){okAny=true;box('ok','<b>'+t[0]+': OK</b><br>'+posts.length+' post(s) mile. Pehla: '+esc((posts[0].title&&posts[0].title.rendered)||posts[0].title||posts[0].slug)+'')}
+   else if(r.ok&&posts){box('w','<b>'+t[0]+': connect hua, par 0 post.</b><br>WordPress me koi Published post nahi hai.')}
+   else box('no','<b>'+t[0]+': FAIL (code '+r.status+')</b><br>'+msg(r.status,s)+'<pre>'+esc(s.slice(0,300))+'</pre>');
+ })}).catch(function(e){box('no','<b>'+t[0]+': browser se connect nahi hua.</b><br>Internet / ad-blocker check karo.<pre>'+esc(e)+'</pre>')}).then(function(){if(++n===T.length)final()});
+});
+function final(){
+ var s=document.createElement('script');s.src='wp-blogs.js';
+ s.onload=function(){box('ok','<b>Test 3: wp-blogs.js mili (sahi folder me hai).</b>')};
+ s.onerror=function(){box('no','<b>Test 3: wp-blogs.js NAHI mili.</b><br>File isi folder me upload karo jahan ye wp-test.html hai.')};
+ document.body.appendChild(s);
+}
+</script></body></html>
