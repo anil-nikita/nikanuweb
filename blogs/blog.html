@@ -248,7 +248,7 @@ function share(b){
 }
 loadAllBlogs().then(function(B){
   var b=B.filter(function(x){return x.slug===slug})[0];
-  if(!b){APP.innerHTML='<div class="wrap"><header class="hero phero"><a class="back" href="https://nikanuweb.in/blogs">&larr; All Blogs</a><h1>Article not found</h1><p>This article is not available or may have been moved.</p></header></div>';return}
+  if(!b){if(APP.getAttribute('data-pre'))return;APP.innerHTML='<div class="wrap"><header class="hero phero"><a class="back" href="https://nikanuweb.in/blogs">&larr; All Blogs</a><h1>Article not found</h1><p>This article is not available or may have been moved.</p></header></div>';return}
   document.title=b.title+' – NIKANU WEB SOLUTIONS';
   document.getElementById('md').setAttribute('content',b.excerpt.slice(0,160));
   var meta=[b.date,b.readTime].filter(Boolean).map(function(x){return '<span>'+esc(x)+'</span>'}).join('');
